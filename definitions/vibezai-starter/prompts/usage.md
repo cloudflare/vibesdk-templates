@@ -1,44 +1,8 @@
 # Usage
 
-## Layout
-
-```
-app/        App shell: server entry, browser entry, feature lists, layout, home and not-found screens
-auth/       Sign-in check that runs before every server route
-shared/     Code any feature may use
-  client/   Browser helpers: API calls, data loading, feature type
-  ui/       Shared React components
-features/   One folder per feature
-public/     Static files served as-is (index.html, styles.css)
-```
-
-A feature folder holds everything for that feature:
-
-```
-features/notes/
-  index.ts        Public server file. The only file other server code may import.
-  client.ts       Public browser file. The only file other browser code may import.
-  types.ts        Types shared by server and browser. No code that runs.
-  data.ts         Server: Zod schema, table and SQL
-  logic.ts        Server: rules and operations, no HTTP
-  routes.ts       Server: JSON routes, mounted at /api/notes
-  api.ts          Browser: calls to those routes
-  paths.ts        Browser: the feature's screen paths
-  screens/        Browser: one React component per screen
-  notes.test.ts   Server tests
-  screens/notes-screens.test.tsx   Screen tests
-```
-
-`features/notes` is the finished example. Copy its shape for every new feature.
-
 ## Rules
 
-- Server code never goes in the browser. Browser files (`.tsx`, `api.ts`, `client.ts`, `shared/client/`) must not import `data.ts`, `logic.ts`, `routes.ts`, `index.ts`, `hono`, `zod`, `auth/` or `shared/db.ts`. They may use `import type`. The linter rejects anything else.
-- Other code imports a feature only through `index.ts` (server) or `client.ts` (browser). The linter rejects deeper imports.
-- Inside a feature, files import each other with relative paths.
-- The app shell, sign-in and shared UI stay outside `features/`. Code used by two features moves to `shared/`.
-- Every export in `index.ts` and `client.ts` has a one-line comment: what it does, what it changes, who may call it.
-- Files stay under 300 lines and functions under 50. No `any`, no `console` calls, no dead code.
+`RULES.md` at the project root is the rule book: where files go, how they are named, how server and browser code stay apart, how features use each other, and the clean-code rules. Read it before changing anything and follow it on every change. `features/notes` is the finished example; copy its shape for every new feature.
 
 ## Adding a feature
 
@@ -68,5 +32,5 @@ features/notes/
 
 ## Do not change
 
-- `wrangler.jsonc`, the `tsconfig.*.json` files, `vitest.config.ts`, `eslint.config.js`, `app/index.ts`, `public/index.html`, `shared/db.ts`, `shared/client/http.ts`, `shared/testing/memory-db.ts`
+- `RULES.md`, `wrangler.jsonc`, the `tsconfig.*.json` files, `vitest.config.ts`, `eslint.config.js`, `app/index.ts`, `public/index.html`, `shared/db.ts`, `shared/client/http.ts`, `shared/testing/memory-db.ts`
 - Dependencies: only pure JavaScript packages. Nothing that needs a build step, install script or binary file.
