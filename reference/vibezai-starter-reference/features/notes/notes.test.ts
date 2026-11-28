@@ -5,8 +5,6 @@ import { migrateNotes } from "./data";
 import { createNotesService, type NotesService } from "./logic";
 import { notesRoutes } from "./routes";
 
-const FORM_HEADERS = { "content-type": "application/x-www-form-urlencoded" };
-
 let db: Database;
 
 beforeEach(() => {
@@ -14,9 +12,12 @@ beforeEach(() => {
   migrateNotes(db);
 });
 
-async function postForm(path: string, fields: Record<string, string>): Promise<Response> {
-  const request = { method: "POST", headers: FORM_HEADERS, body: new URLSearchParams(fields) };
-  return notesRoutes(db).request(path, request);
+async function send(method: string, path: string, body?: unknown): Promise<Response> {
+  return notesRoutes(db).request(path, {
+    method,
+    headers: { "content-type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
 }
 
 describe("notes logic", () => {
@@ -86,62 +87,53 @@ describe("notes logic", () => {
 });
 
 describe("notes routes", () => {
-  it("shows the empty state before any note exists", async () => {
-    const response = await notesRoutes(db).request("/");
+  it("lists no notes before any exist", async () => {
+    const response = await send("GET", "/");
 
     expect(response.status).toBe(200);
-    expect(await response.text()).toContain("No notes yet.");
+    expect(await response.json()).toEqual([]);
   });
 
-  it("creates a note from the form and redirects to it", async () => {
-    const response = await postForm("/", { title: "Groceries", body: "Milk" });
+  it("creates a note and serves it back", async () => {
+    const created = await send("POST", "/", { title: "Groceries", body: "Milk" });
 
-    expect(response.status).toBe(302);
-    expect(response.headers.get("location")).toBe("/notes/1");
-
-    const detail = await notesRoutes(db).request("/1");
-    expect(await detail.text()).toContain("Groceries");
+    expect(created.status).toBe(201);
+    expect(await created.json()).toMatchObject({ id: 1, title: "Groceries", body: "Milk" });
+    expect(await (await send("GET", "/1")).json()).toMatchObject({ title: "Groceries" });
   });
 
-  it("shows the form again with the error and the typed text", async () => {
-    const response = await postForm("/", { title: "", body: "Milk" });
-    const page = await response.text();
+  it("answers 422 with field errors for a note without a title", async () => {
+    const response = await send("POST", "/", { title: "", body: "Milk" });
 
     expect(response.status).toBe(422);
-    expect(page).toContain("Give the note a title.");
-    expect(page).toContain("Milk");
+    expect(await response.json()).toEqual({ errors: { title: "Give the note a title." } });
   });
 
-  it("escapes note text on the screen", async () => {
-    await postForm("/", { title: "<script>alert(1)</script>", body: "" });
+  it("treats a body that is not JSON as an empty note", async () => {
+    const response = await notesRoutes(db).request("/", { method: "POST", body: "not json" });
 
-    const page = await (await notesRoutes(db).request("/1")).text();
-
-    expect(page).not.toContain("<script>");
-    expect(page).toContain("&lt;script&gt;");
+    expect(response.status).toBe(422);
   });
 
-  it("edits a note", async () => {
-    await postForm("/", { title: "Draft", body: "" });
+  it("updates a note", async () => {
+    await send("POST", "/", { title: "Draft", body: "" });
 
-    const response = await postForm("/1", { title: "Final", body: "Done" });
+    const response = await send("PUT", "/1", { title: "Final", body: "Done" });
 
-    expect(response.headers.get("location")).toBe("/notes/1");
-    expect(await (await notesRoutes(db).request("/1")).text()).toContain("Final");
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ id: 1, title: "Final", body: "Done" });
   });
 
-  it("deletes a note and returns to the list", async () => {
-    await postForm("/", { title: "Temporary", body: "" });
+  it("deletes a note", async () => {
+    await send("POST", "/", { title: "Temporary", body: "" });
 
-    const response = await postForm("/1/delete", {});
-
-    expect(response.headers.get("location")).toBe("/notes");
-    expect((await notesRoutes(db).request("/1")).status).toBe(404);
+    expect((await send("DELETE", "/1")).status).toBe(204);
+    expect((await send("GET", "/1")).status).toBe(404);
   });
 
   it("answers 404 for ids that are not numbers or do not exist", async () => {
-    expect((await notesRoutes(db).request("/abc")).status).toBe(404);
-    expect((await notesRoutes(db).request("/42/edit")).status).toBe(404);
-    expect((await postForm("/42", { title: "Ghost", body: "" })).status).toBe(404);
+    expect((await send("GET", "/abc")).status).toBe(404);
+    expect((await send("PUT", "/42", { title: "Ghost", body: "" })).status).toBe(404);
+    expect((await send("DELETE", "/42")).status).toBe(404);
   });
 });

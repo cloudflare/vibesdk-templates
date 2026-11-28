@@ -1,1 +1,1 @@
-["wrangler.jsonc","tsconfig.json","eslint.config.js","app/index.ts","shared/db.ts","shared/testing/memory-db.ts"]
+["wrangler.jsonc","tsconfig.base.json","tsconfig.server.json","tsconfig.client.json","vitest.config.ts","eslint.config.js","app/index.ts","public/index.html","shared/db.ts","shared/client/http.ts","shared/testing/memory-db.ts"]

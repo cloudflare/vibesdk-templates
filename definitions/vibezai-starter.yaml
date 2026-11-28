@@ -1,5 +1,5 @@
 name: "vibezai-starter"
-description: "The starter every VibezAI app begins from: one folder per feature, server-rendered screens, SQLite storage, and a finished notes example."
+description: "The starter every VibezAI app begins from: one folder per feature, React screens, JSON routes, SQLite storage, and a finished notes example."
 base_reference: "vibezai-starter-reference"
 projectType: app
 

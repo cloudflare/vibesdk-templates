@@ -1,10 +1,11 @@
 import { z } from "zod";
 import type { Database, Row } from "../../shared/db";
+import type { Note, NoteInput } from "./types";
 
 const TITLE_MAX = 120;
 const BODY_MAX = 10_000;
 
-export const noteInputSchema = z.object({
+export const noteInputSchema: z.ZodType<NoteInput, z.ZodTypeDef, unknown> = z.object({
   title: z
     .string()
     .trim()
@@ -12,14 +13,6 @@ export const noteInputSchema = z.object({
     .max(TITLE_MAX, `Keep the title under ${TITLE_MAX} characters.`),
   body: z.string().trim().max(BODY_MAX, `Keep the note under ${BODY_MAX} characters.`),
 });
-
-export type NoteInput = z.infer<typeof noteInputSchema>;
-
-export interface Note extends NoteInput {
-  id: number;
-  createdAt: number;
-  updatedAt: number;
-}
 
 interface NoteRow extends Row {
   id: number;

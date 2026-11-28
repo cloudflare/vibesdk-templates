@@ -54,7 +54,7 @@ The repository supports multiple template variations, all generated from shared 
 - **c-code-next-runner** - OpenNext for Cloudflare deployment (currently disabled)
 
 **VibezAI Starter** (uses `vibezai-starter-reference`):
-- **vibezai-starter** - The starter every VibezAI app begins from. One folder per feature under `features/`, server-rendered screens (`hono/html`), SQLite storage, and a finished `notes` example. It needs no build step, so it bundles as-is in the preview runtime. Its tests run with `bun run test` inside `reference/vibezai-starter-reference/`.
+- **vibezai-starter** - The starter every VibezAI app begins from. One folder per feature under `features/`, React screens compiled by the platform from `app/client.tsx`, Hono JSON routes, SQLite storage, and a finished `notes` example. It has no build step of its own. Its tests run with `bun run test` inside `reference/vibezai-starter-reference/`.
 
 **Minimal Templates** (use `minimal-js-reference`):
 - **minimal-js** - Bare-bones JavaScript starter

@@ -10,6 +10,7 @@ Avoid when:
 - The request is a slide deck or a purely static page with no data
 
 Built with:
-- Hono server routes inside one `App` Durable Object, screens rendered on the server with `hono/html`
+- React 19 screens with React Router, compiled by the platform from `app/client.tsx`
+- Hono JSON routes inside one `App` Durable Object
 - The app's own SQLite database, Zod validation, plain CSS
-- One folder per feature under `features/`, each with a public `index.ts`
+- One folder per feature under `features/`, with a public `index.ts` (server) and `client.ts` (browser)

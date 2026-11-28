@@ -5,18 +5,25 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc -p tsconfig.server.json && tsc -p tsconfig.client.json",
     "lint": "eslint ."
   },
   "dependencies": {
     "hono": "^4.6.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router": "^7.0.0",
     "zod": "^3.24.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4",
     "@eslint/js": "^9",
+    "@testing-library/react": "^16",
     "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
     "eslint": "^9",
+    "jsdom": "^26",
     "typescript": "^5",
     "typescript-eslint": "^8",
     "vitest": "^3"

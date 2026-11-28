@@ -1,17 +1,9 @@
 import type { Database } from "../../shared/db";
-import { toFieldErrors, type FieldErrors } from "../../shared/validation";
-import { createNotesStore, noteInputSchema, type Note, type NoteInput } from "./data";
-
-/** What a person typed into the note form, before it is checked. */
-export type NoteDraft = Record<keyof NoteInput, string>;
-
-export type NoteErrors = FieldErrors<keyof NoteInput>;
-
-export type SaveNoteResult = { ok: true; note: Note } | { ok: false; errors: NoteErrors };
+import { toFieldErrors } from "../../shared/validation";
+import { createNotesStore, noteInputSchema } from "./data";
+import type { Note, NoteDraft, NoteErrors, NoteInput, SaveNoteResult } from "./types";
 
 export type NotesService = ReturnType<typeof createNotesService>;
-
-export const EMPTY_NOTE_DRAFT: NoteDraft = { title: "", body: "" };
 
 type Checked = { ok: true; input: NoteInput } | { ok: false; errors: NoteErrors };
 

@@ -3,49 +3,56 @@
 ## Layout
 
 ```
-app/        App shell: entry point, feature list, page layout, home and not-found screens
-auth/       Sign-in check that runs before every feature route
-shared/     Code any feature may use: database type, form and validation helpers, UI parts
+app/        App shell: server entry, browser entry, feature lists, layout, home and not-found screens
+auth/       Sign-in check that runs before every server route
+shared/     Code any feature may use
+  client/   Browser helpers: API calls, data loading, feature type
+  ui/       Shared React components
 features/   One folder per feature
-public/     Static files served as-is (styles.css)
+public/     Static files served as-is (index.html, styles.css)
 ```
 
 A feature folder holds everything for that feature:
 
 ```
 features/notes/
-  index.ts        Public file. The only file other code may import.
-  data.ts         Zod schema, types, table and SQL
-  logic.ts        Rules and operations, no HTTP and no HTML
-  routes.ts       Server routes
-  paths.ts        The feature's URLs
-  screens/        One file per screen
-  notes.test.ts   Tests
+  index.ts        Public server file. The only file other server code may import.
+  client.ts       Public browser file. The only file other browser code may import.
+  types.ts        Types shared by server and browser. No code that runs.
+  data.ts         Server: Zod schema, table and SQL
+  logic.ts        Server: rules and operations, no HTTP
+  routes.ts       Server: JSON routes, mounted at /api/notes
+  api.ts          Browser: calls to those routes
+  paths.ts        Browser: the feature's screen paths
+  screens/        Browser: one React component per screen
+  notes.test.ts   Server tests
+  screens/notes-screens.test.tsx   Screen tests
 ```
 
 `features/notes` is the finished example. Copy its shape for every new feature.
 
 ## Rules
 
-- Other features and the app shell import a feature only through `features/<name>/index.ts`. The linter rejects deeper imports.
+- Server code never goes in the browser. Browser files (`.tsx`, `api.ts`, `client.ts`, `shared/client/`) must not import `data.ts`, `logic.ts`, `routes.ts`, `index.ts`, `hono`, `zod`, `auth/` or `shared/db.ts`. They may use `import type`. The linter rejects anything else.
+- Other code imports a feature only through `index.ts` (server) or `client.ts` (browser). The linter rejects deeper imports.
 - Inside a feature, files import each other with relative paths.
 - The app shell, sign-in and shared UI stay outside `features/`. Code used by two features moves to `shared/`.
-- Every export in a feature's `index.ts` has a one-line comment: what it does, what it changes, who may call it.
+- Every export in `index.ts` and `client.ts` has a one-line comment: what it does, what it changes, who may call it.
 - Files stay under 300 lines and functions under 50. No `any`, no `console` calls, no dead code.
 
 ## Adding a feature
 
 1. Create `features/<name>/` with the same files as `features/notes/`.
-2. Export a `Feature` object from its `index.ts` (`name`, `title`, `path`, `migrate`, `routes`).
-3. Add it to the list in `app/features.ts`. That mounts its routes and adds it to the navigation.
+2. Export a `ServerFeature` from `index.ts` and add it to `app/features.server.ts`. That creates its tables and mounts its routes at `/api/<name>`.
+3. Export a `ClientFeature` from `client.ts` and add it to `app/features.client.ts`. That adds its screens and its navigation link.
 
 ## Screens
 
-- Screens run on the server and return HTML built with the `html` tag from `hono/html`, which escapes every value. Do not use JSX and do not add a browser build step.
-- Routes return a screen with `c.render(screen, { title })`. The app shell wraps it in the layout.
-- Build screens from the parts in `shared/ui/components.ts` before writing new markup. Add new shared parts there.
-- Use root-relative links, form actions and redirects (`/notes/3`). The platform adjusts them for previews.
-- Changes are made with HTML forms that post to a route, then redirect. A failed form is shown again with status 422, the typed values and the field errors.
+- Screens are React components. The platform compiles `app/client.tsx` and everything it imports into `/app/client.js`. There is no build step to run and no JSX setup to change.
+- Use `Link` and `useNavigate` from `react-router` for navigation, with root-relative paths such as `/notes/3`.
+- Load data with `useLoad` and show it with `Loaded`. Call the server only through the feature's `api.ts`, which uses `callApi` from `shared/client/http.ts`. Never call `fetch` with a hard-coded path: previews run under a path prefix that `callApi` handles.
+- Build screens from the components in `shared/ui/` before writing new markup. Add new shared components there.
+- Checks run on the server. A failed save answers 422 with `{ errors }`, and the form shows each message under its field.
 
 ## Data
 
@@ -55,11 +62,11 @@ features/notes/
 
 ## Tests
 
-- Tests live in the feature folder and use `createMemoryDatabase()` from `shared/testing/memory-db.ts`.
-- Test the logic directly and the routes with `routes.request(path)`.
+- Server tests use `createMemoryDatabase()` from `shared/testing/memory-db.ts`. Test the logic directly and the routes with `routes.request(path)`.
+- Screen tests start with `// @vitest-environment jsdom`, stub `fetch`, and render the feature's screens in a memory router.
 - `bun run test`, `bun run typecheck` and `bun run lint` must pass.
 
 ## Do not change
 
-- `wrangler.jsonc`, `tsconfig.json`, `eslint.config.js`, `app/index.ts`, `shared/db.ts`, `shared/testing/memory-db.ts`
+- `wrangler.jsonc`, the `tsconfig.*.json` files, `vitest.config.ts`, `eslint.config.js`, `app/index.ts`, `public/index.html`, `shared/db.ts`, `shared/client/http.ts`, `shared/testing/memory-db.ts`
 - Dependencies: only pure JavaScript packages. Nothing that needs a build step, install script or binary file.
