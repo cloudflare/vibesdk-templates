@@ -1,0 +1,9 @@
+{
+  "name": "vibezai-starter",
+  "main": "app/index.ts",
+  "compatibility_date": "2025-04-01",
+  "assets": {
+    "directory": "./public",
+    "html_handling": "auto-trailing-slash"
+  }
+}

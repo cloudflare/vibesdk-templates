@@ -1,0 +1,10 @@
+name: "vibezai-starter"
+description: "The starter every VibezAI app begins from: one folder per feature, server-rendered screens, SQLite storage, and a finished notes example."
+base_reference: "vibezai-starter-reference"
+projectType: app
+
+package_patches:
+  name: "vibezai-starter"
+
+template_specific_files:
+  - prompts/
