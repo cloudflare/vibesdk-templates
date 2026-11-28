@@ -53,6 +53,9 @@ The repository supports multiple template variations, all generated from shared 
 **Next.js Templates** (use `next-reference`):
 - **c-code-next-runner** - OpenNext for Cloudflare deployment (currently disabled)
 
+**VibezAI Starter** (uses `vibezai-starter-reference`):
+- **vibezai-starter** - The starter every VibezAI app begins from. One folder per feature under `features/`, React screens compiled by the platform from `app/client.tsx`, Hono JSON routes, SQLite storage, and a finished `notes` example. It has no build step of its own. Its tests run with `bun run test` inside `reference/vibezai-starter-reference/`.
+
 **Minimal Templates** (use `minimal-js-reference`):
 - **minimal-js** - Bare-bones JavaScript starter
 - **reveal-presentation-dev** - Reveal.js presentation framework
@@ -239,13 +242,9 @@ The `deploy_templates.sh` script handles end-to-end deployment:
 R2_BUCKET_NAME=your-production-bucket bash deploy_templates.sh
 ```
 
-### GitHub Actions CI/CD
+### Uploading to R2
 
-Automated deployment is configured via GitHub Actions:
-- Triggered on push to main branch
-- Runs verification checks (diff + Bun viability)
-- Uploads to R2 if checks pass
-- See `DEPLOYMENT_SETUP.md` for secrets configuration
+Templates are uploaded from a local machine with `bun run templates:upload` in the `vibezai` repository. There is no GitHub Action. See `DEPLOYMENT_SETUP.md`.
 
 ## Architecture Patterns
 
