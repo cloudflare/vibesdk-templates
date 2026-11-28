@@ -242,13 +242,9 @@ The `deploy_templates.sh` script handles end-to-end deployment:
 R2_BUCKET_NAME=your-production-bucket bash deploy_templates.sh
 ```
 
-### GitHub Actions CI/CD
+### Uploading to R2
 
-Automated deployment is configured via GitHub Actions:
-- Triggered on push to main branch
-- Runs verification checks (diff + Bun viability)
-- Uploads to R2 if checks pass
-- See `DEPLOYMENT_SETUP.md` for secrets configuration
+Templates are uploaded from a local machine with `bun run templates:upload` in the `vibezai` repository. There is no GitHub Action. See `DEPLOYMENT_SETUP.md`.
 
 ## Architecture Patterns
 
