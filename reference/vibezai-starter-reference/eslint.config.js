@@ -40,6 +40,7 @@ const BROWSER_FILES = [
   "shared/client/**",
   "features/*/client.ts",
   "features/*/api.ts",
+  "features/*/paths.ts",
 ];
 
 export default tseslint.config(
